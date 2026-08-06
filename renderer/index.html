@@ -62,7 +62,8 @@
         font-weight: 700;
       }
 
-      select {
+      select,
+      input[type="number"] {
         width: 100%;
         min-height: 48px;
         padding: 0 12px;
@@ -72,6 +73,60 @@
         color: #f5f7f8;
         font: inherit;
       }
+
+      .score-editor { margin-top: 18px; }
+      .score-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .score-heading > label { margin: 0; }
+      .score-random {
+        width: auto;
+        min-height: 34px;
+        margin: 0;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+      .score-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .score-field label {
+        margin: 0 0 6px;
+        color: #84939e;
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .score-field input {
+        min-height: 44px;
+        padding: 0 8px;
+        text-align: center;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .score-summary {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        min-height: 38px;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border: 1px solid rgba(37, 230, 230, 0.24);
+        border-radius: 9px;
+        background: rgba(37, 230, 230, 0.06);
+        color: #9eabb5;
+        font-size: 12px;
+      }
+      .score-summary strong {
+        color: #f5f7f8;
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      #score-rank { color: #f2c75c; font-weight: 800; }
 
       .field-hint {
         display: block;
@@ -113,6 +168,51 @@
         cursor: pointer;
       }
       .check-row input { margin-top: 3px; accent-color: #ff5b57; }
+      .download-destination {
+        margin-top: 16px;
+        padding: 12px;
+        border: 1px solid #2c3d49;
+        border-radius: 12px;
+        background: rgba(17, 29, 38, 0.72);
+      }
+      .download-destination-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .download-destination-title {
+        color: #d7dee3;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .download-destination-badge {
+        flex: 0 0 auto;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(37, 230, 230, 0.1);
+        color: #82e8e8;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .download-destination-path {
+        margin-top: 8px;
+        color: #f5f7f8;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .download-destination-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .download-destination-actions button {
+        min-width: 0;
+        min-height: 44px;
+      }
+      .download-destination-actions button:disabled { cursor: not-allowed; }
       .publish-ready {
         margin-top: 16px;
         padding: 12px 14px;
@@ -146,6 +246,33 @@
         <label for="crosshair">选择准星</label>
         <select id="crosshair" aria-label="选择要渲染的准星"></select>
         <span class="field-hint" id="crosshair-count"></span>
+        <div class="score-editor">
+          <div class="score-heading">
+            <label for="score-1">测试成绩（毫秒）</label>
+            <button class="score-random" id="random-scores" type="button">随机一组</button>
+          </div>
+          <div class="score-grid">
+            <div class="score-field">
+              <label for="score-1">第 1 次</label>
+              <input id="score-1" type="number" min="100" max="999" step="1" inputmode="numeric" value="224" />
+            </div>
+            <div class="score-field">
+              <label for="score-2">第 2 次</label>
+              <input id="score-2" type="number" min="100" max="999" step="1" inputmode="numeric" value="211" />
+            </div>
+            <div class="score-field">
+              <label for="score-3">第 3 次</label>
+              <input id="score-3" type="number" min="100" max="999" step="1" inputmode="numeric" value="219" />
+            </div>
+          </div>
+          <div class="score-summary" aria-live="polite">
+            <span>平均</span>
+            <strong id="score-average">218 ms</strong>
+            <span>·</span>
+            <span id="score-rank">钻石</span>
+          </div>
+          <span class="field-hint">三次成绩会按点击顺序出现，平均值和反应段位自动计算。</span>
+        </div>
         <label for="platform">发布平台</label>
         <select id="platform">
           <option value="universal">通用竖版（推荐，一稿多发）</option>
@@ -168,6 +295,18 @@
           <input id="show-safe-zone" type="checkbox" checked />
           <span>预览平台安全区（只显示在预览，不会写入成片）</span>
         </label>
+        <div class="download-destination">
+          <div class="download-destination-heading">
+            <span class="download-destination-title">保存位置</span>
+            <span class="download-destination-badge" id="download-folder-badge">浏览器默认</span>
+          </div>
+          <div class="download-destination-path" id="download-folder-path">文件将保存到浏览器默认下载目录</div>
+          <div class="download-destination-actions">
+            <button id="choose-download-folder" type="button">选择文件夹</button>
+            <button id="reset-download-folder" type="button" disabled>恢复默认</button>
+          </div>
+          <span class="field-hint" id="download-folder-hint">选择一次后，本轮导出的视频、封面和方形图都会进入该文件夹。</span>
+        </div>
         <button class="primary" id="render-video">导出可直接发布的 MP4</button>
         <div class="button-row">
           <button id="preview-video">预览竖版视频</button>
@@ -279,11 +418,22 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
       const includeAudioInput = document.querySelector('#include-audio')
       const showSafeZoneInput = document.querySelector('#show-safe-zone')
       const publishReady = document.querySelector('#publish-ready')
+      const chooseDownloadFolderButton = document.querySelector('#choose-download-folder')
+      const resetDownloadFolderButton = document.querySelector('#reset-download-folder')
+      const downloadFolderBadge = document.querySelector('#download-folder-badge')
+      const downloadFolderPath = document.querySelector('#download-folder-path')
+      const downloadFolderHint = document.querySelector('#download-folder-hint')
+      const scoreInputs = [1, 2, 3].map((value) => document.querySelector(`#score-${value}`))
+      const randomScoresButton = document.querySelector('#random-scores')
+      const scoreAverage = document.querySelector('#score-average')
+      const scoreRank = document.querySelector('#score-rank')
 
       const VIDEO_WIDTH = 1080
       const VIDEO_HEIGHT = 1920
       const VIDEO_FPS = 30
       const VIDEO_DURATION = 12
+      const supportsDirectoryPicker = typeof window.showDirectoryPicker === 'function'
+      let downloadDirectoryHandle = null
 
       const PLATFORMS = {
         universal: {
@@ -778,7 +928,7 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
 
         ctx.fillStyle = COLORS.white
         ctx.font = font(950, 222)
-        ctx.fillText('218', 58, 555)
+        ctx.fillText(String(averageScore()), 58, 555)
         ctx.fillStyle = COLORS.cyan
         ctx.font = font(900, 48)
         ctx.fillText(t.unit, 455, 543)
@@ -788,7 +938,7 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
         ctx.font = font(700, 20)
         fittedText(t.rankLabel, 96, 630, 276, { weight: 700, size: 20, min: 15, color: COLORS.muted })
         ctx.fillStyle = COLORS.gold
-        fittedText(t.rank, 96, 672, 276, { weight: 900, size: 38, min: 26, color: COLORS.gold })
+        fittedText(currentRank(), 96, 672, 276, { weight: 900, size: 38, min: 26, color: COLORS.gold })
 
         fillRound(662, 212, 328, 430, 24, 'rgba(5, 12, 17, 0.46)', 'rgba(255, 255, 255, 0.22)', 2)
         drawCornerFrame(685, 235, 282, 382, COLORS.red, 38, 5)
@@ -880,11 +1030,77 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
         })
       }
 
+      const SCORE_MIN = 100
+      const SCORE_MAX = 999
+      const DEFAULT_SCORES = [224, 211, 219]
+      const requestedScores = (new URLSearchParams(window.location.search).get('scores') || '')
+        .split(',')
+        .map((value) => Number(value))
+      const initialScores = requestedScores.length === 3 && requestedScores.every((value) => Number.isFinite(value))
+        ? requestedScores.map((value) => Math.min(SCORE_MAX, Math.max(SCORE_MIN, Math.round(value))))
+        : DEFAULT_SCORES
+
       const rounds = [
-        { start: 1.72, value: 224 },
-        { start: 3.18, value: 211 },
-        { start: 4.64, value: 219 },
+        { start: 1.72, value: initialScores[0] },
+        { start: 3.18, value: initialScores[1] },
+        { start: 4.64, value: initialScores[2] },
       ]
+
+      const REACTION_RANKS = [
+        { max: 170, labels: { 'zh-cn': '无畏战魂', en: 'Radiant', es: 'Radiante', 'pt-br': 'Radiante' } },
+        { max: 190, labels: { 'zh-cn': '神话', en: 'Immortal', es: 'Inmortal', 'pt-br': 'Imortal' } },
+        { max: 210, labels: { 'zh-cn': '超凡', en: 'Ascendant', es: 'Ascendente', 'pt-br': 'Ascendente' } },
+        { max: 230, labels: { 'zh-cn': '钻石', en: 'Diamond', es: 'Diamante', 'pt-br': 'Diamante' } },
+        { max: 250, labels: { 'zh-cn': '铂金', en: 'Platinum', es: 'Platino', 'pt-br': 'Platina' } },
+        { max: 285, labels: { 'zh-cn': '黄金', en: 'Gold', es: 'Oro', 'pt-br': 'Ouro' } },
+        { max: 330, labels: { 'zh-cn': '白银', en: 'Silver', es: 'Plata', 'pt-br': 'Prata' } },
+        { max: 400, labels: { 'zh-cn': '青铜', en: 'Bronze', es: 'Bronce', 'pt-br': 'Bronze' } },
+        { max: Infinity, labels: { 'zh-cn': '黑铁', en: 'Iron', es: 'Hierro', 'pt-br': 'Ferro' } },
+      ]
+
+      function averageScore() {
+        return Math.round(rounds.reduce((total, round) => total + round.value, 0) / rounds.length)
+      }
+
+      function currentRank() {
+        const rank = REACTION_RANKS.find((item) => averageScore() <= item.max) || REACTION_RANKS.at(-1)
+        return rank.labels[activeLocale] || rank.labels.en
+      }
+
+      function updateScoreSummary() {
+        scoreInputs.forEach((input, index) => { input.value = String(rounds[index].value) })
+        scoreAverage.textContent = `${averageScore()} ${copy().unit}`
+        scoreRank.textContent = currentRank()
+      }
+
+      function redrawScorePreview() {
+        if (canvas.width === VIDEO_WIDTH && canvas.height === VIDEO_HEIGHT) {
+          drawVideoFrame(6.5, { showSafeGuide: showSafeZoneInput.checked })
+        } else {
+          drawSquare()
+        }
+      }
+
+      function setScores(values, { updateUrl = true, redraw = true } = {}) {
+        const normalized = values.map((value) => Math.min(SCORE_MAX, Math.max(SCORE_MIN, Math.round(Number(value)))))
+        if (normalized.length !== 3 || normalized.some((value) => !Number.isFinite(value))) return false
+        rounds.forEach((round, index) => { round.value = normalized[index] })
+        updateScoreSummary()
+        if (updateUrl) {
+          const url = new URL(window.location.href)
+          url.searchParams.set('scores', normalized.join(','))
+          window.history.replaceState(null, '', url)
+        }
+        if (redraw) redrawScorePreview()
+        return true
+      }
+
+      function applyScoreInputs({ clamp = false } = {}) {
+        const values = scoreInputs.map((input) => Number(input.value))
+        if (values.some((value) => !Number.isFinite(value))) return false
+        if (!clamp && values.some((value) => value < SCORE_MIN || value > SCORE_MAX)) return false
+        return setScores(values)
+      }
 
       function drawReactionRound(time, round, index) {
         const root = copy()
@@ -962,7 +1178,7 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
           fittedText(t.resultLabel, 112, 432, 820, { weight: 900, size: 34, min: 24, color: COLORS.red })
           ctx.fillStyle = COLORS.white
           ctx.font = font(950, 230)
-          ctx.fillText('218', 102, 708)
+          ctx.fillText(String(averageScore()), 102, 708)
           ctx.fillStyle = COLORS.cyan
           ctx.font = font(900, 54)
           ctx.fillText(root.unit, 610, 690)
@@ -972,11 +1188,11 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
           ctx.moveTo(112, 770)
           ctx.lineTo(968, 770)
           ctx.stroke()
-          fittedText(root.rank, 108, 986, 560, { weight: 950, size: 142, min: 84, color: COLORS.gold })
+          fittedText(currentRank(), 108, 986, 560, { weight: 950, size: 142, min: 84, color: COLORS.gold })
           fittedText(t.taunt, 112, 1085, 600, { weight: 850, size: 45, min: 30 })
           ctx.fillStyle = COLORS.muted
           ctx.font = font(650, 28)
-          ctx.fillText(`224 · 211 · 219 ${root.unit}`, 112, 1160)
+          ctx.fillText(`${rounds.map((round) => round.value).join(' · ')} ${root.unit}`, 112, 1160)
           ctx.restore()
         })
       }
@@ -1015,7 +1231,7 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
         const end = 12.35
         const alpha = fadeWindow(time, start, end, 0.24)
         withAlpha(alpha, () => {
-          fittedText(`218 ${root.unit}`, 72, 370, 920, { weight: 950, size: 88, min: 60 })
+          fittedText(`${averageScore()} ${root.unit}`, 72, 370, 920, { weight: 950, size: 88, min: 60 })
           fittedText(t.ctaQuestion, 72, 478, 920, { weight: 950, size: 88, min: 54, color: COLORS.cyan })
           fittedText(t.ctaSub, 76, 548, 920, { weight: 700, size: 30, min: 22, color: COLORS.muted })
 
@@ -1049,7 +1265,47 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
         if (showSafeGuide) drawSafeZoneGuide()
       }
 
-      function downloadBlob(blob, filename) {
+      function updateDownloadFolderUi() {
+        const hasFolder = Boolean(downloadDirectoryHandle)
+        chooseDownloadFolderButton.disabled = !supportsDirectoryPicker
+        resetDownloadFolderButton.disabled = !hasFolder
+        downloadFolderBadge.textContent = hasFolder ? '自定义文件夹' : '浏览器默认'
+        downloadFolderPath.textContent = hasFolder
+          ? `本轮导出到：${downloadDirectoryHandle.name}`
+          : '文件将保存到浏览器默认下载目录'
+        downloadFolderHint.textContent = !supportsDirectoryPicker
+          ? '当前浏览器不支持选择文件夹，仍可正常导出到默认下载目录。建议使用最新版 Chrome。'
+          : hasFolder
+            ? '视频、封面和方形图都会直接写入这个文件夹；刷新页面后需要重新选择。'
+            : '选择一次后，本轮导出的视频、封面和方形图都会进入该文件夹。'
+      }
+
+      async function writeBlobToDirectory(blob, filename) {
+        const fileHandle = await downloadDirectoryHandle.getFileHandle(filename, { create: true })
+        const writable = await fileHandle.createWritable()
+        try {
+          await writable.write(blob)
+        } finally {
+          await writable.close()
+        }
+      }
+
+      async function downloadBlob(blob, filename) {
+        if (!blob) throw new Error('导出文件生成失败')
+        let fallbackError = null
+
+        if (downloadDirectoryHandle) {
+          try {
+            await writeBlobToDirectory(blob, filename)
+            return { mode: 'folder', folderName: downloadDirectoryHandle.name, filename }
+          } catch (error) {
+            console.error('写入自定义文件夹失败，已回退到默认下载目录。', error)
+            fallbackError = error
+            downloadDirectoryHandle = null
+            updateDownloadFolderUi()
+          }
+        }
+
         const anchor = document.createElement('a')
         const url = URL.createObjectURL(blob)
         anchor.href = url
@@ -1058,21 +1314,28 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
         anchor.click()
         anchor.remove()
         window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+        return { mode: 'browser', filename, fallbackError }
+      }
+
+      function savedToText(result) {
+        if (result.mode === 'folder') return `已保存到“${result.folderName}”文件夹。`
+        if (result.fallbackError) return '自定义文件夹暂时不可用，已改存浏览器默认下载目录。'
+        return '已发送到浏览器默认下载目录。'
       }
 
       async function downloadSquare() {
         drawSquare()
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
-        downloadBlob(blob, `aimcodes-${selectedCrosshair().id}-reaction-challenge-square-${copy().file}.png`)
-        status.textContent = `${localizedCrosshair().shortName} · ${languageSelect.options[languageSelect.selectedIndex].text}方形图已导出。`
+        const result = await downloadBlob(blob, `aimcodes-${selectedCrosshair().id}-reaction-challenge-square-${copy().file}.png`)
+        status.textContent = `${localizedCrosshair().shortName} · ${languageSelect.options[languageSelect.selectedIndex].text}方形图已导出，${savedToText(result)}`
       }
 
       async function downloadCover() {
         drawVideoFrame(0.9)
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
         if (!blob) throw new Error('竖版封面生成失败')
-        downloadBlob(blob, `aimcodes-${selectedCrosshair().id}-${activePlatform().file}-cover-${copy().file}.png`)
-        status.textContent = `${activePlatform().label} 竖版封面已导出，可与视频一起发布。`
+        const result = await downloadBlob(blob, `aimcodes-${selectedCrosshair().id}-${activePlatform().file}-cover-${copy().file}.png`)
+        status.textContent = `${activePlatform().label} 竖版封面已导出，${savedToText(result)}`
       }
 
       let previewAnimationId = 0
@@ -1175,6 +1438,10 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
         videoFormatSelect.disabled = disabled
         includeAudioInput.disabled = disabled
         showSafeZoneInput.disabled = disabled
+        randomScoresButton.disabled = disabled
+        chooseDownloadFolderButton.disabled = disabled || !supportsDirectoryPicker
+        resetDownloadFolderButton.disabled = disabled || !downloadDirectoryHandle
+        scoreInputs.forEach((input) => { input.disabled = disabled })
       }
 
       function updateVideoButton() {
@@ -1265,12 +1532,12 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
           const extension = format
           const blob = new Blob(chunks, { type: actualType })
           if (!blob.size) throw new Error('导出的视频文件为空')
-          downloadBlob(blob, `aimcodes-${selectedCrosshair().id}-${activePlatform().file}-${copy().file}.${extension}`)
+          const result = await downloadBlob(blob, `aimcodes-${selectedCrosshair().id}-${activePlatform().file}-${copy().file}.${extension}`)
           window.__videoMime = actualType
           window.__videoExtension = extension
           window.__videoBlobSize = blob.size
           window.__videoHasAudio = Boolean(audioSession?.track)
-          status.textContent = `${localizedCrosshair().shortName} 的 ${activePlatform().label} ${format.toUpperCase()} 成片已导出，可直接上传发布。`
+          status.textContent = `${localizedCrosshair().shortName} 的 ${activePlatform().label} ${format.toUpperCase()} 成片已导出，${savedToText(result)}`
         } catch (error) {
           console.error(error)
           status.textContent = `视频导出失败：${error.message}`
@@ -1288,6 +1555,8 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
           document.fonts.ready,
         ])
         renderCrosshairOptions()
+        setScores(initialScores, { updateUrl: false, redraw: false })
+        updateDownloadFolderUi()
         updatePlatformUi()
         drawSquare()
         status.textContent = `已载入 ${crosshairs.length} 个准星，可导出平台成片与封面。`
@@ -1298,6 +1567,7 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
           activeLocale = locale
           languageSelect.value = locale
           renderCrosshairOptions()
+          updateScoreSummary()
           drawSquare()
           return activeLocale
         }
@@ -1315,6 +1585,24 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
           drawVideoFrame(0.9, { showSafeGuide: showSafeZoneInput.checked })
           return activePlatformId
         }
+        window.__setPromoScores = (values) => {
+          if (!Array.isArray(values) || values.length !== 3) throw new Error('Scores must contain three values')
+          setScores(values)
+          return { scores: rounds.map((round) => round.value), average: averageScore(), rank: currentRank() }
+        }
+        window.__setPromoDownloadDirectory = (handle = null) => {
+          if (handle && (typeof handle.getFileHandle !== 'function' || !handle.name)) {
+            throw new Error('Invalid directory handle')
+          }
+          downloadDirectoryHandle = handle
+          updateDownloadFolderUi()
+          return downloadDirectoryHandle?.name || null
+        }
+        window.__promoDownloadDestination = () => ({
+          mode: downloadDirectoryHandle ? 'folder' : 'browser',
+          folderName: downloadDirectoryHandle?.name || null,
+          supported: supportsDirectoryPicker,
+        })
         window.__supportedPromoVideoTypes = {
           mp4: supportedVideoType('mp4', true),
           webm: supportedVideoType('webm', true),
@@ -1324,6 +1612,49 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
       squareButton.addEventListener('click', downloadSquare)
       videoButton.addEventListener('click', renderVideo)
       previewVideoButton.addEventListener('click', previewVideo)
+      chooseDownloadFolderButton.addEventListener('click', async () => {
+        if (!supportsDirectoryPicker) {
+          status.textContent = '当前浏览器不支持选择文件夹，请使用最新版 Chrome；默认下载仍可正常使用。'
+          return
+        }
+        try {
+          downloadDirectoryHandle = await window.showDirectoryPicker({
+            id: 'aimcodes-social-renderer',
+            mode: 'readwrite',
+          })
+          updateDownloadFolderUi()
+          status.textContent = `已选择“${downloadDirectoryHandle.name}”，本轮导出的全部素材都会保存到这里。`
+        } catch (error) {
+          if (error.name === 'AbortError') {
+            status.textContent = '未更改保存位置。'
+          } else {
+            console.error(error)
+            status.textContent = `无法使用所选文件夹：${error.message}`
+          }
+        }
+      })
+      resetDownloadFolderButton.addEventListener('click', () => {
+        downloadDirectoryHandle = null
+        updateDownloadFolderUi()
+        status.textContent = '已恢复浏览器默认下载目录。'
+      })
+      randomScoresButton.addEventListener('click', () => {
+        const target = 160 + Math.floor(Math.random() * 291)
+        const values = Array.from({ length: 3 }, () => target + Math.floor(Math.random() * 37) - 18)
+        setScores(values)
+        status.textContent = `已生成 ${values.join(' / ')} ${copy().unit}，平均 ${averageScore()} ${copy().unit}（${currentRank()}）。`
+      })
+      scoreInputs.forEach((input) => {
+        input.addEventListener('input', () => {
+          if (applyScoreInputs()) {
+            status.textContent = `成绩已更新：平均 ${averageScore()} ${copy().unit}（${currentRank()}）。`
+          }
+        })
+        input.addEventListener('change', () => {
+          applyScoreInputs({ clamp: true })
+          status.textContent = `成绩已确认：平均 ${averageScore()} ${copy().unit}（${currentRank()}）。`
+        })
+      })
       coverButton.addEventListener('click', () => {
         downloadCover().catch((error) => {
           console.error(error)
@@ -1340,6 +1671,7 @@ window.AIMCODES_PROMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAA
         url.searchParams.set('lang', activeLocale)
         window.history.replaceState(null, '', url)
         renderCrosshairOptions()
+        updateScoreSummary()
         drawSquare()
         status.textContent = `已切换为${languageSelect.options[languageSelect.selectedIndex].text}。`
       })
